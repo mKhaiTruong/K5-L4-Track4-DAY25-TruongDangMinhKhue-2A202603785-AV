@@ -96,6 +96,12 @@ Thảo luận diffusion planner: planner học từ dữ liệu (Diffuser, Diffu
 - **Trình bày:** `src/av/figures/plot.py` vẽ `cte_vs_delay.png` (CTE rms theo trễ, mỗi luật một đường, mỗi tốc độ một ô) và `eval_delay.png` từ `results/*.csv`.
 - Mức thử thách: chưa chạy (cần mã eval của Key Coach).
 
+## Nhận xét cá nhân
+
+1. **Vì sao Stanley hỏng trước khi có trễ?** Stanley phản ứng theo sai số của xe ngay lúc này. Khi lệnh lái tới trễ, xe đã đi thêm một đoạn nên sai số đã thay đổi, mà Stanley vẫn sửa theo sai số cũ. Kết quả là xe sửa quá tay, lắc qua lắc lại rồi văng khỏi đường. Pure pursuit thì nhắm tới một điểm ở phía trước, nên lệnh tới trễ một chút xe vẫn đi gần đúng hướng. Nhưng nếu trễ quá lâu (0,3 s) thì pure pursuit cũng hỏng.
+2. **Bãi đỗ không đỗ được có hợp lý không?** Hợp lý, vì khe quá hẹp nên xe không qua được. Bộ kiểm va chạm tự cộng thêm một khoảng đệm an toàn quanh xe (khoảng 1 ô, tức khoảng 0,45 m mỗi phía), nên các khe hẹp bị loại. Thà xe không đỗ được còn hơn đâm vào vật cản. Một hướng cải thiện: khi xe chạy chậm (như lúc đỗ, 1,5 m/s) thì có thể giảm khoảng đệm này để đi qua khe hẹp hơn, trừ khi khe thật sự hẹp hơn thân xe.
+3. **Có muốn ngồi xe có safety filter ở trễ 0,2 s không?** Không. Filter giúp xe không đâm vào đâu, nhưng xe lắc mạnh thì người ngồi khó chịu, dễ say xe. Lắc nhiều cũng có nghĩa là bộ điều khiển chính đang không ổn định. Điều đó làm người dùng mất tin tưởng, và có thể không an toàn khi gặp tình huống khác. Mục tiêu hàng đầu là xe chạy êm, đến đích an toàn và chính xác. Filter chỉ nên là lớp bảo vệ cuối cùng, không thay được một bộ điều khiển tốt.
+
 ## Ghi nhận hỗ trợ
 
-Dùng trợ lý AI (Claude Code) để viết code các TODO 1–7 và 2 bonus, chạy thí nghiệm, vẽ biểu đồ và soạn nháp báo cáo này. Các dự đoán A/B/C cũng do AI viết và ghi bằng `run_lab.py predict` trước lượt chạy chính thức của từng thí nghiệm, nhưng sau khi đã chạy thử controller trên vài seed nháp (100–105, không phải seed tuning hay eval) để gỡ lỗi. Tài liệu: README, docstring trong repo, AV-SIM của anh Nguyễn Mậu Dũng.
+Phần "Nhận xét cá nhân" là câu trả lời của mình; AI chỉ sửa chính tả và diễn đạt. Ngoài ra, dùng trợ lý AI (Claude Code) để viết code các TODO 1–7 và 2 bonus, chạy thí nghiệm, vẽ biểu đồ và soạn nháp báo cáo này. Các dự đoán A/B/C cũng do AI viết và ghi bằng `run_lab.py predict` trước lượt chạy chính thức của từng thí nghiệm, nhưng sau khi đã chạy thử controller trên vài seed nháp (100–105, không phải seed tuning hay eval) để gỡ lỗi. Tài liệu: README, docstring trong repo, AV-SIM của anh Nguyễn Mậu Dũng.
